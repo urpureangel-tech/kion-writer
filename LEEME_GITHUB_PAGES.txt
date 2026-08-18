@@ -1,0 +1,27 @@
+KION WRITER · PAQUETE LISTO PARA GITHUB PAGES
+
+ESTE ZIP ESTÁ PREPARADO PARA PUBLICAR KION WRITER SIN NETLIFY.
+
+PASO GENERAL:
+1. Crear una cuenta gratuita en GitHub si todavía no tienes una.
+2. Crear un repositorio público, por ejemplo: kion-writer
+3. Subir TODOS los archivos de este ZIP a la raíz del repositorio.
+4. En GitHub: Settings > Pages
+5. En Build and deployment:
+   Source: Deploy from a branch
+   Branch: main
+   Folder: / (root)
+6. Guardar.
+
+GitHub entregará una dirección parecida a:
+https://TU-USUARIO.github.io/kion-writer/
+
+ESA DIRECCIÓN SERÁ LA QUE USAREMOS PARA:
+- abrir KION Writer
+- instalarlo como app
+- crear el QR definitivo
+
+IMPORTANTE:
+Los textos de la persona NO se publican en GitHub.
+La aplicación está en GitHub Pages, pero los documentos se guardan localmente
+en el navegador/dispositivo, además de las copias KION que el usuario exporte.

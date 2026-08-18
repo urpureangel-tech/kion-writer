@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<meta name="theme-color" content="#17313a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KION Writer">
+<title>KION Writer · App Instalable V3</title>
+<style>
+:root{
+  --bg:#101b20;
+  --panel:#173039;
+  --panel2:#20414c;
+  --line:#47707b;
+  --text:#f4fbfc;
+  --muted:#b9d2d8;
+  --accent:#63c5da;
+  --paper:#fbfaf2;
+  --ink:#172126;
+  --mark:#ffe57a;
+  --toolbar-h:58px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+body{overflow:hidden}
+button,input,select,textarea{font:inherit}
+button{
+  border:1px solid #4f8795;
+  background:linear-gradient(#2c7d90,#205c6b);
+  color:#f8feff;border-radius:12px;padding:11px 13px;font-weight:800;cursor:pointer;
+  min-height:44px;
+}
+button:hover{filter:brightness(1.12)}
+button.secondary{background:linear-gradient(#475e69,#30434c);border-color:#6f8b96}
+button.active{outline:3px solid #f5dc77;background:linear-gradient(#8b7b2d,#66591f)}
+button.danger{background:linear-gradient(#a8554c,#743933);border-color:#b96d64}
+input[type=text],input[type=number],select{
+  background:#15120f;color:#f5efe5;border:1px solid #5b4f41;border-radius:8px;padding:8px 9px;outline:none;
+}
+.app{height:100vh;display:grid;grid-template-rows:auto 1fr}
+.topbar{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;background:#17130fed;border-bottom:1px solid var(--line);
+  position:relative;z-index:20;min-height:58px;
+}
+.brand{font-weight:900;letter-spacing:.07em;color:#8de4f3;white-space:nowrap}
+.docTitle{flex:1;min-width:120px;max-width:480px}
+.saveState{font-size:11px;color:#bfae94;white-space:nowrap}
+.mobileMenuBtn{display:none}
+.workspace{min-height:0;display:grid;grid-template-columns:290px 1fr}
+.sidebar{
+  min-height:0;overflow:auto;padding:12px;background:linear-gradient(180deg,#17323c,#10252d);border-right:1px solid var(--line)
+}
+.section{background:linear-gradient(180deg,#214652,#18343d);border:1px solid #4b7885;border-radius:12px;padding:10px;margin-bottom:10px}
+.section h3{font-size:12px;color:#9be8f4;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
+label{display:block;font-size:11px;color:#c9baa4;margin:7px 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stack{display:flex;flex-direction:column;gap:6px}
+.hint{font-size:10px;line-height:1.35;color:#9f927f;margin-top:6px}
+.filebtn{
+  display:block;border:1px solid #4f8795;background:linear-gradient(#2c7d90,#205c6b);color:#f8feff;
+  border-radius:9px;padding:9px 11px;font-weight:700;cursor:pointer;text-align:center;font-size:12px
+}
+input[type=file]{display:none}
+.editorPane{min-width:0;min-height:0;display:grid;grid-template-rows:auto 1fr auto;background:#0f0d0b}
+.toolbar{
+  display:flex;gap:6px;align-items:center;overflow-x:auto;padding:7px 9px;background:#17313a;border-bottom:1px solid #456f7b;
+  scrollbar-width:thin;
+}
+.toolgroup{display:flex;gap:5px;align-items:center;padding-right:7px;border-right:1px solid #4a4035}
+.toolgroup:last-child{border-right:0}
+.toolbar button{min-width:42px;padding:7px 9px}
+.toolbar select{min-width:140px}
+.editorScroll{overflow:auto;padding:24px 14px 80px;display:flex;justify-content:center;align-items:flex-start}
+.paper{
+  width:min(900px,96%);
+  min-height:calc(100vh - 180px);
+  background:var(--paper);
+  color:var(--ink);
+  box-shadow:0 18px 60px #0009;
+  border-radius:4px;
+  padding:54px 58px 90px;
+  outline:none;
+  font-family:Georgia,serif;
+  font-size:30px;
+  line-height:1.55;
+  word-break:break-word;
+  white-space:pre-wrap;
+  caret-color:#111;
+}
+.paper:empty:before{content:attr(data-placeholder);color:#8c857b}
+.paper:focus{box-shadow:0 18px 60px #0009,0 0 0 3px #d7b36a55}
+.statusbar{
+  min-height:36px;display:flex;gap:14px;align-items:center;padding:7px 12px;background:#132a32;border-top:1px solid #3d6570;
+  font-size:11px;color:#b5a790
+}
+.statusbar .spacer{flex:1}
+.libraryList{display:flex;flex-direction:column;gap:5px;max-height:230px;overflow:auto}
+.libraryItem{
+  background:#112931;border:1px solid #4f7883;border-radius:11px;padding:11px;cursor:pointer;
+  min-height:58px;
+}
+.libraryItem:hover{border-color:#8b7350}
+.libraryName{font-size:14px;font-weight:800;color:#efe2cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.libraryMeta{font-size:11px;color:#998c78;margin-top:2px}
+.focusMode .topbar,.focusMode .sidebar,.focusMode .statusbar{display:none}
+.focusMode .workspace{grid-template-columns:1fr;height:100vh}
+.focusMode .editorPane{grid-template-rows:auto 1fr}
+.focusMode .editorScroll{padding-top:28px}
+.typewriterMode .paper{font-family:"Courier New",monospace}
+.typewriterMode .editorScroll{scroll-behavior:smooth}
+.darkPaper .paper{--paper:#211f1b;--ink:#f0e8d8;background:#211f1b;color:#f0e8d8}
+.darkPaper .paper:empty:before{color:#8e877b}
+
+@media(max-width:800px){
+  body{overflow:hidden}
+  .topbar{gap:6px;padding:7px}
+  .brand{font-size:13px}
+  .saveState{display:none}
+  .workspace{grid-template-columns:1fr}
+  .sidebar{
+    position:fixed;left:0;top:58px;bottom:0;width:min(330px,88vw);z-index:40;transform:translateX(-105%);
+    transition:transform .2s ease;box-shadow:10px 0 35px #0009
+  }
+  .sidebar.open{transform:translateX(0)}
+  .mobileMenuBtn{display:inline-block}
+  .docTitle{font-size:14px}
+  .toolbar{padding:6px}
+  .toolbar button{min-width:44px;min-height:42px;font-size:13px}
+  .toolbar select{min-width:120px;min-height:42px}
+  .editorScroll{padding:12px 7px 80px}
+  .paper{
+    width:100%;
+    min-height:calc(100vh - 170px);
+    padding:30px 24px 80px;
+    font-size:26px;
+    border-radius:0;
+  }
+  .statusbar{font-size:10px;gap:8px}
+}
+@media(max-width:480px){
+  .brand{display:none}
+  .paper{padding:26px 18px 70px;font-size:25px;line-height:1.5}
+  .toolbar select{min-width:110px}
+}
+@media print{
+  body{background:white;overflow:visible}
+  .topbar,.sidebar,.toolbar,.statusbar{display:none!important}
+  .workspace,.editorPane,.editorScroll{display:block!important;padding:0!important;background:white!important}
+  .paper{box-shadow:none;width:100%;min-height:auto;padding:15mm!important;border:0!important;background:white!important;color:black!important}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <button class="mobileMenuBtn secondary" id="menuBtn">☰</button>
+    <div class="brand">KION · WRITER</div>
+    <input id="docTitle" class="docTitle" type="text" value="Nuevo documento" aria-label="Título del documento">
+    <span id="saveState" class="saveState">Guardado</span>
+    <button id="installApp" class="secondary">📲 INSTALAR APP</button>
+    <button id="myDocsTop" class="secondary">📁 MIS DOCUMENTOS</button>
+    <button id="manualSave">💾 Guardar</button>
+    <button id="focusBtn" class="secondary">Enfoque</button>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar" id="sidebar">
+      <div class="section">
+        <h3>Documento actual</h3>
+        <div class="stack">
+          <button id="newDoc">➕ Nuevo documento</button>
+          <button id="manualSave2" class="secondary">💾 Guardar ahora</button>
+          <label class="filebtn" for="openFile">📥 Importar un documento</label>
+          <input id="openFile" type="file" accept=".txt,.html,.htm,.rtf,text/plain,text/html,application/rtf">
+          <label class="filebtn" for="openKion">📂 Abrir una copia KION</label>
+          <input id="openKion" type="file" accept=".kiontext,.json,application/json">
+        </div>
+        <div class="hint">El autoguardado queda en ESTE dispositivo y ESTE navegador. Para llevarlo a otro equipo, guarda una copia KION.</div>
+      </div>
+
+      <div class="section">
+        <h3>Guardar una copia / compartir</h3>
+        <div class="stack">
+          <button id="exportTxt">📄 Guardar como texto simple (TXT)</button>
+          <button id="exportRtf" class="secondary">📝 Guardar para Word (RTF)</button>
+          <button id="exportHtml" class="secondary">🌐 Guardar como página (HTML)</button>
+          <button id="exportKion" class="secondary">💼 Guardar copia KION para continuar después</button>
+          <button id="printDoc" class="secondary">🖨 Imprimir o guardar PDF</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Comodidad de lectura</h3>
+        <label>Tamaño general</label>
+        <select id="baseSize">
+          <option value="22">22 px</option>
+          <option value="24">24 px</option>
+          <option value="26">26 px</option>
+          <option value="28">28 px</option><option value="30" selected>30 px</option>
+          <option value="32">32 px</option>
+          <option value="36">36 px</option>
+          <option value="42">42 px</option>
+          <option value="48">48 px</option>
+        </select>
+
+        <label>Interlineado</label>
+        <select id="lineHeight">
+          <option value="1.25">Compacto</option>
+          <option value="1.4">Normal</option>
+          <option value="1.55" selected>Grande</option>
+          <option value="1.75">Muy grande</option>
+          <option value="2">Doble</option>
+        </select>
+
+        <div class="stack" style="margin-top:8px">
+          <button id="typewriterBtn" class="secondary">⌨ Modo máquina de escribir</button>
+          <button id="darkPaperBtn" class="secondary">🌙 Hoja oscura / descanso visual</button>
+        </div>
+      </div>
+
+      <div class="section" id="documentsSection" style="border:2px solid #63c5da;box-shadow:0 0 0 2px #63c5da22">
+        <h3 style="font-size:15px">📁 MIS DOCUMENTOS GUARDADOS</h3>
+        <div class="hint" style="font-size:12px;color:#d8f4f8;margin-bottom:8px">
+          Toca un documento para volver a abrirlo y seguir escribiendo.
+        </div>
+        <div id="libraryList" class="libraryList" style="max-height:330px"></div>
+        <hr style="border:0;border-top:1px solid #4c7580;margin:10px 0">
+        <label>Versiones de seguridad del documento actual</label>
+        <select id="historySelect"></select>
+        <button id="restoreHistory" class="secondary" style="margin-top:6px">↩ Recuperar versión elegida</button>
+        <button id="deleteCurrent" class="danger" style="margin-top:8px">🗑 Eliminar documento actual</button>
+      </div>
+
+
+      <div class="section" id="installSection" style="border:2px solid #f2d16f;box-shadow:0 0 0 2px #f2d16f22">
+        <h3 style="font-size:15px;color:#ffe58a">📲 INSTALAR KION WRITER</h3>
+        <div class="hint" style="font-size:12px;line-height:1.55;color:#e9f8fb">
+          Una vez instalada, KION Writer queda con su propio icono en la pantalla de inicio y ya no tendrás que buscar el enlace.
+        </div>
+        <button id="installAppSide" style="margin-top:8px;width:100%">📲 Instalar en este dispositivo</button>
+        <div id="installStatus" class="hint" style="font-size:11px;margin-top:7px">Comprobando instalación…</div>
+      </div>
+
+      <div class="section">
+        <h3>Ayuda rápida</h3>
+        <div class="hint" style="font-size:12px;line-height:1.55;color:#d6eef3">
+          <b>¿Dónde queda mi texto?</b><br>
+          Se guarda automáticamente en <b>Mis documentos guardados</b> de este navegador.<br><br>
+          <b>¿Cómo lo llevo a otro celular?</b><br>
+          La aplicación se instala desde su enlace o QR. Tus textos importantes también pueden llevarse con <b>Guardar copia KION</b>.
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Marca</h3>
+        <label>Nombre de la herramienta</label>
+        <input id="brandName" type="text" value="KION · WRITER">
+        <div class="hint">También se guarda localmente para integrarlo después con tu sistema de herramientas KION.</div>
+      </div>
+    </aside>
+
+    <main class="editorPane">
+      <div class="toolbar">
+        <div class="toolgroup">
+          <button data-cmd="bold" title="Negrita"><b>B</b></button>
+          <button data-cmd="italic" title="Cursiva"><i>I</i></button>
+          <button data-cmd="underline" title="Subrayar"><u>U</u></button>
+          <button id="highlightBtn" title="Resaltar">🖍</button>
+          <button id="clearFormat" class="secondary" title="Quitar formato">Tx</button>
+        </div>
+
+        <div class="toolgroup">
+          <select id="fontFamily" title="Fuente">
+            <option value="Georgia">Georgia</option>
+            <option value="Arial">Arial</option>
+            <option value="'Trebuchet MS'">Trebuchet</option>
+            <option value="'Times New Roman'">Times New Roman</option>
+            <option value="'Palatino Linotype'">Palatino</option>
+            <option value="Garamond">Garamond</option>
+            <option value="'Courier New'">Máquina / Courier</option>
+            <option value="Verdana">Verdana</option>
+          </select>
+          <select id="fontSize" title="Tamaño de texto seleccionado">
+            <option value="3">Pequeño</option>
+            <option value="4">Mediano</option>
+            <option value="5" selected>Grande</option>
+            <option value="6">Muy grande</option>
+            <option value="7">Gigante</option>
+          </select>
+        </div>
+
+        <div class="toolgroup">
+          <button data-cmd="justifyLeft" title="Izquierda">☰</button>
+          <button data-cmd="justifyCenter" title="Centro">≡</button>
+          <button data-cmd="justifyRight" title="Derecha">☷</button>
+          <button data-cmd="insertUnorderedList" title="Lista">•☰</button>
+        </div>
+
+        <div class="toolgroup">
+          <button data-cmd="undo" title="Deshacer">↶</button>
+          <button data-cmd="redo" title="Rehacer">↷</button>
+        </div>
+      </div>
+
+      <div class="editorScroll" id="editorScroll">
+        <div id="paper" class="paper" contenteditable="true" spellcheck="true"
+             data-placeholder="Empieza a escribir aquí…"></div>
+      </div>
+
+      <div class="statusbar">
+        <span id="wordCount">0 palabras</span>
+        <span id="charCount">0 caracteres</span>
+        <span id="autosaveInfo">Autoguardado activo · en este dispositivo</span>
+        <span class="spacer"></span>
+        <span>✓ Funciona sin internet</span>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const app=$('app'),paper=$('paper'),sidebar=$('sidebar');
+const STORAGE_PREFIX='kion_writer_doc_';
+const INDEX_KEY='kion_writer_index_v1';
+const SETTINGS_KEY='kion_writer_settings_v1';
+const HISTORY_PREFIX='kion_writer_history_';
+
+let currentId=null;
+let dirty=false;
+let autosaveTimer=null;
+let highlightOn=false;
+let lastHistoryTime=0;
+
+function nowISO(){return new Date().toISOString()}
+function newId(){return 'doc_'+Date.now()+'_'+Math.random().toString(36).slice(2,7)}
+function safeName(v){return String(v||'documento').trim().replace(/[^\w\-áéíóúÁÉÍÓÚñÑ]+/g,'_').replace(/^_+|_+$/g,'')||'documento'}
+function download(name,blob){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)
+}
+function plainText(){
+  return paper.innerText.replace(/\u00a0/g,' ');
+}
+function markDirty(){
+  dirty=true;
+  $('saveState').textContent='Escribiendo…';
+  scheduleAutosave();
+  updateCounts();
+}
+function scheduleAutosave(){
+  clearTimeout(autosaveTimer);
+  autosaveTimer=setTimeout(()=>saveCurrent(false),900);
+}
+function getIndex(){
+  try{return JSON.parse(localStorage.getItem(INDEX_KEY)||'[]')}catch{return []}
+}
+function setIndex(v){localStorage.setItem(INDEX_KEY,JSON.stringify(v))}
+function currentData(){
+  return {
+    schema:'kion.writer.v1',
+    id:currentId||newId(),
+    title:$('docTitle').value.trim()||'Sin título',
+    html:paper.innerHTML,
+    text:plainText(),
+    updated:nowISO(),
+    settings:{
+      baseSize:$('baseSize').value,
+      lineHeight:$('lineHeight').value,
+      typewriter:app.classList.contains('typewriterMode'),
+      darkPaper:app.classList.contains('darkPaper')
+    }
+  }
+}
+
+function getHistory(id){
+  if(!id)return [];
+  try{return JSON.parse(localStorage.getItem(HISTORY_PREFIX+id)||'[]')}catch{return []}
+}
+function saveHistorySnapshot(force=false){
+  if(!currentId)return;
+  const now=Date.now();
+  if(!force && now-lastHistoryTime<120000)return; // cada 2 minutos como máximo
+  lastHistoryTime=now;
+  const d=currentData();d.id=currentId;d.historyTime=nowISO();
+  let h=getHistory(currentId);
+  h.unshift(d);
+  h=h.slice(0,10);
+  try{localStorage.setItem(HISTORY_PREFIX+currentId,JSON.stringify(h))}catch{}
+  renderHistory();
+}
+function renderHistory(){
+  const sel=$('historySelect');
+  if(!sel)return;
+  sel.innerHTML='';
+  const h=getHistory(currentId);
+  if(!h.length){
+    const op=document.createElement('option');op.value='';op.textContent='Todavía no hay versiones anteriores';sel.appendChild(op);return;
+  }
+  h.forEach((d,i)=>{
+    const op=document.createElement('option');op.value=String(i);
+    op.textContent=new Date(d.historyTime||d.updated).toLocaleString();
+    sel.appendChild(op);
+  });
+}
+function restoreHistory(){
+  const h=getHistory(currentId);
+  const i=Number($('historySelect').value);
+  if(!h.length || !Number.isFinite(i) || !h[i])return;
+  if(!confirm('¿Recuperar esta versión anterior? El estado actual se guardará antes.'))return;
+  saveHistorySnapshot(true);
+  const keepId=currentId;
+  loadData(h[i]);
+  currentId=keepId;
+  saveCurrent(true);
+}
+
+function saveCurrent(manual=true){
+  if(!currentId)currentId=newId();
+  const d=currentData();d.id=currentId;
+  try{
+    localStorage.setItem(STORAGE_PREFIX+currentId,JSON.stringify(d));
+    let idx=getIndex().filter(x=>x.id!==currentId);
+    idx.unshift({id:currentId,title:d.title,updated:d.updated});
+    idx=idx.slice(0,60);
+    setIndex(idx);
+    if(manual)saveHistorySnapshot(true); else saveHistorySnapshot(false);
+    dirty=false;
+    $('saveState').textContent=manual?'Guardado ahora':'Autoguardado';
+    $('autosaveInfo').textContent='Último guardado '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    renderLibrary();
+  }catch(e){
+    $('saveState').textContent='No se pudo guardar';
+    alert('El navegador no pudo guardar localmente. Exporta un proyecto KION para no perder el texto.');
+  }
+}
+function loadData(d){
+  if(!d)return;
+  currentId=d.id||newId();
+  $('docTitle').value=d.title||'Sin título';
+  paper.innerHTML=d.html||escapeHtml(d.text||'').replace(/\n/g,'<br>');
+  const s=d.settings||{};
+  if(s.baseSize)$('baseSize').value=s.baseSize;
+  if(s.lineHeight)$('lineHeight').value=s.lineHeight;
+  app.classList.toggle('typewriterMode',!!s.typewriter);
+  app.classList.toggle('darkPaper',!!s.darkPaper);
+  applyReadingSettings();
+  dirty=false;$('saveState').textContent='Guardado';
+  updateCounts();renderLibrary();renderHistory();
+  paper.focus();
+}
+function loadById(id){
+  try{
+    const raw=localStorage.getItem(STORAGE_PREFIX+id);
+    if(raw)loadData(JSON.parse(raw));
+  }catch{}
+}
+function newDocument(){
+  if(dirty)saveCurrent(false);
+  currentId=newId();
+  $('docTitle').value='Nuevo documento';
+  paper.innerHTML='';
+  dirty=true;
+  updateCounts();
+  saveCurrent(false);
+  saveHistorySnapshot(true);
+  paper.focus();
+}
+function deleteCurrent(){
+  if(!currentId)return;
+  if(!confirm('¿Eliminar este documento guardado del navegador?'))return;
+  localStorage.removeItem(STORAGE_PREFIX+currentId);
+  localStorage.removeItem(HISTORY_PREFIX+currentId);
+  setIndex(getIndex().filter(x=>x.id!==currentId));
+  currentId=null;
+  newDocument();
+}
+function renderLibrary(){
+  const box=$('libraryList');box.innerHTML='';
+  const idx=getIndex();
+  if(!idx.length){
+    const e=document.createElement('div');e.className='hint';e.textContent='Todavía no hay documentos guardados.';box.appendChild(e);return;
+  }
+  idx.forEach(item=>{
+    const row=document.createElement('div');row.className='libraryItem';
+    const n=document.createElement('div');n.className='libraryName';n.textContent=item.title||'Sin título';
+    const m=document.createElement('div');m.className='libraryMeta';
+    m.textContent=new Date(item.updated).toLocaleString();
+    row.append(n,m);row.onclick=()=>{if(dirty)saveCurrent(false);loadById(item.id);sidebar.classList.remove('open')};
+    box.appendChild(row);
+  })
+}
+function updateCounts(){
+  const t=plainText().trim();
+  const words=t? t.split(/\s+/).filter(Boolean).length:0;
+  $('wordCount').textContent=`${words} palabras`;
+  $('charCount').textContent=`${plainText().length} caracteres`;
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))
+}
+function applyReadingSettings(){
+  paper.style.fontSize=$('baseSize').value+'px';
+  paper.style.lineHeight=$('lineHeight').value;
+}
+function saveSettings(){
+  const s={
+    brand:$('brandName').value,
+    baseSize:$('baseSize').value,
+    lineHeight:$('lineHeight').value
+  };
+  localStorage.setItem(SETTINGS_KEY,JSON.stringify(s));
+}
+function loadSettings(){
+  try{
+    const s=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}');
+    if(s.brand)$('brandName').value=s.brand;
+    if(s.baseSize)$('baseSize').value=s.baseSize;
+    if(s.lineHeight)$('lineHeight').value=s.lineHeight;
+  }catch{}
+  applyReadingSettings();
+}
+function exec(cmd,value=null){
+  paper.focus();
+  document.execCommand(cmd,false,value);
+  markDirty();
+}
+document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>exec(b.dataset.cmd));
+
+$('highlightBtn').onclick=()=>{
+  paper.focus();
+  highlightOn=!highlightOn;
+  $('highlightBtn').classList.toggle('active',highlightOn);
+  document.execCommand('hiliteColor',false,highlightOn?'#ffe477':'transparent');
+  markDirty();
+};
+$('clearFormat').onclick=()=>exec('removeFormat');
+$('fontFamily').onchange=()=>exec('fontName',$('fontFamily').value);
+$('fontSize').onchange=()=>exec('fontSize',$('fontSize').value);
+
+paper.addEventListener('input',markDirty);
+paper.addEventListener('keyup',updateCounts);
+paper.addEventListener('paste',()=>setTimeout(markDirty,0));
+$('docTitle').addEventListener('input',markDirty);
+
+$('baseSize').onchange=()=>{applyReadingSettings();saveSettings();markDirty()};
+$('lineHeight').onchange=()=>{applyReadingSettings();saveSettings();markDirty()};
+$('typewriterBtn').onclick=()=>{
+  app.classList.toggle('typewriterMode');
+  $('typewriterBtn').classList.toggle('active',app.classList.contains('typewriterMode'));
+  markDirty();
+};
+$('darkPaperBtn').onclick=()=>{
+  app.classList.toggle('darkPaper');
+  $('darkPaperBtn').classList.toggle('active',app.classList.contains('darkPaper'));
+  markDirty();
+};
+
+$('myDocsTop').onclick=()=>{
+  sidebar.classList.add('open');
+  const sec=$('documentsSection');
+  if(sec)sec.scrollIntoView({behavior:'smooth',block:'start'});
+};
+$('restoreHistory').onclick=restoreHistory;
+$('manualSave').onclick=()=>saveCurrent(true);
+$('manualSave2').onclick=()=>saveCurrent(true);
+$('newDoc').onclick=newDocument;
+$('deleteCurrent').onclick=deleteCurrent;
+$('menuBtn').onclick=()=>sidebar.classList.toggle('open');
+$('focusBtn').onclick=()=>{
+  app.classList.toggle('focusMode');
+  $('focusBtn').classList.toggle('active',app.classList.contains('focusMode'));
+};
+$('brandName').oninput=()=>{document.querySelector('.brand').textContent=$('brandName').value||'KION · WRITER';saveSettings()};
+
+$('exportTxt').onclick=()=>{
+  download(safeName($('docTitle').value)+'.txt',new Blob([plainText()],{type:'text/plain;charset=utf-8'}));
+};
+$('exportHtml').onclick=()=>{
+  const title=escapeHtml($('docTitle').value);
+  const doc=`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title></head><body style="font-family:Georgia,serif;font-size:22px;line-height:1.55;max-width:900px;margin:40px auto;padding:20px">${paper.innerHTML}</body></html>`;
+  download(safeName($('docTitle').value)+'.html',new Blob([doc],{type:'text/html;charset=utf-8'}));
+};
+function rtfEscape(s){
+  return s.replace(/\\/g,'\\\\').replace(/{/g,'\\{').replace(/}/g,'\\}').replace(/\n/g,'\\par\n')
+          .replace(/[^\x00-\x7F]/g,ch=>'\\u'+ch.charCodeAt(0)+'?');
+}
+$('exportRtf').onclick=()=>{
+  const rtf=`{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Georgia;}{\\f1 Courier New;}{\\f2 Arial;}}\\f0\\fs28 ${rtfEscape(plainText())}}`;
+  download(safeName($('docTitle').value)+'.rtf',new Blob([rtf],{type:'application/rtf'}));
+};
+$('exportKion').onclick=()=>{
+  const d=currentData();
+  download(safeName(d.title)+'.kiontext',new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));
+};
+$('printDoc').onclick=()=>window.print();
+
+$('openKion').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=ev=>{try{
+    const d=JSON.parse(ev.target.result);
+    if(!d.schema || !String(d.schema).startsWith('kion.writer'))throw new Error('No es un proyecto KION Writer.');
+    if(dirty)saveCurrent(false);
+    loadData(d);saveCurrent(false);sidebar.classList.remove('open');
+  }catch(err){alert('No se pudo abrir el proyecto: '+err.message)}};r.readAsText(f);
+});
+$('openFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=ev=>{
+    if(dirty)saveCurrent(false);
+    currentId=newId();$('docTitle').value=f.name.replace(/\.[^.]+$/,'')||'Documento importado';
+    const ext=(f.name.split('.').pop()||'').toLowerCase();
+    if(ext==='html'||ext==='htm'){
+      const parser=new DOMParser();const doc=parser.parseFromString(ev.target.result,'text/html');
+      paper.innerHTML=doc.body.innerHTML;
+    }else if(ext==='rtf'){
+      // Importación RTF simple: recupera texto legible, no todas las reglas avanzadas.
+      let t=ev.target.result;
+      t=t.replace(/\\par[d]?/g,'\n').replace(/\\'[0-9a-fA-F]{2}/g,'').replace(/\\[a-zA-Z]+-?\d* ?/g,'').replace(/[{}]/g,'');
+      paper.innerHTML=escapeHtml(t).replace(/\n/g,'<br>');
+    }else{
+      paper.innerHTML=escapeHtml(ev.target.result).replace(/\n/g,'<br>');
+    }
+    markDirty();saveCurrent(false);paper.focus();sidebar.classList.remove('open');
+  };r.readAsText(f);
+});
+
+window.addEventListener('beforeunload',()=>{if(dirty)saveCurrent(false)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty)saveCurrent(false)});
+
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveCurrent(true)}
+});
+
+
+let deferredInstallPrompt=null;
+
+function isStandalone(){
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+}
+function isIOS(){
+  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+}
+function updateInstallUI(){
+  const status=$('installStatus');
+  const buttons=[$('installApp'),$('installAppSide')].filter(Boolean);
+  if(isStandalone()){
+    buttons.forEach(b=>{b.textContent='✓ APP INSTALADA';b.disabled=true});
+    if(status)status.textContent='KION Writer ya está instalada en este dispositivo.';
+    return;
+  }
+  buttons.forEach(b=>{b.disabled=false;b.textContent='📲 INSTALAR APP'});
+  if(status){
+    if(deferredInstallPrompt) status.textContent='Lista para instalar. Toca el botón.';
+    else if(isIOS()) status.textContent='En iPhone/iPad: toca Compartir → Añadir a pantalla de inicio → Abrir como app.';
+    else status.textContent='Si no aparece el aviso automático, abre el menú del navegador y busca “Instalar aplicación” o “Añadir a pantalla de inicio”.';
+  }
+}
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredInstallPrompt=e;
+  updateInstallUI();
+});
+window.addEventListener('appinstalled',()=>{
+  deferredInstallPrompt=null;
+  updateInstallUI();
+});
+async function requestInstall(){
+  if(isStandalone()){updateInstallUI();return}
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    try{await deferredInstallPrompt.userChoice}catch{}
+    deferredInstallPrompt=null;
+    updateInstallUI();
+    return;
+  }
+  if(isIOS()){
+    alert('Para instalar KION Writer en iPhone o iPad:\\n\\n1. Abre esta página en Safari.\\n2. Toca Compartir.\\n3. Toca “Añadir a pantalla de inicio”.\\n4. Activa “Abrir como app”.\\n5. Toca Añadir.');
+  }else{
+    alert('Abre el menú de tu navegador y elige “Instalar aplicación” o “Añadir a pantalla de inicio”.');
+  }
+}
+$('installApp').onclick=requestInstall;
+$('installAppSide').onclick=requestInstall;
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service Worker:',err));
+  });
+}
+updateInstallUI();
+
+loadSettings();
+renderLibrary();
+const first=getIndex()[0];
+if(first)loadById(first.id);else newDocument();
+renderHistory();
+updateCounts();
+</script>
+</body>
+</html>
